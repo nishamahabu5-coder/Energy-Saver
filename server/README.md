@@ -60,4 +60,6 @@ Core dashboard, backend APIs, historical analysis, prediction, AI recommendation
 
 ## Developed By
 Student Project – EnergySaver
+## Dashboard Screenshot
 
+![EnergySaver Dashboard](public/dashboard-top.png)
