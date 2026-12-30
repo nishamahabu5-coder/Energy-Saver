@@ -1,16 +1,63 @@
-# React + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+# EnergySaver – Smart Classroom Energy Monitoring Dashboard
 
-Currently, two official plugins are available:
+## Project Overview
+EnergySaver is an IoT-based smart classroom electricity monitoring system. It helps monitor electricity consumption, identify energy wastage, predict future electricity usage, and provide AI-based energy-saving recommendations.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Objectives
+- Monitor electricity consumption in six classrooms.
+- Track classroom occupancy.
+- Identify electricity wastage in empty classrooms.
+- Analyze historical electricity usage.
+- Predict the next day's electricity consumption.
+- Generate AI-based recommendations to save energy.
 
-## React Compiler
+## Technologies Used
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Frontend
+- React.js
+- JavaScript
+- HTML
+- CSS
+- Chart.js
 
-## Expanding the ESLint configuration
+### Backend
+- Node.js
+- Express.js
+- MongoDB Atlas
+- Mongoose
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+### AI
+- Google Gemini API
+
+## Main Features
+1. Classroom electricity monitoring.
+2. Classroom occupancy monitoring.
+3. 21-day historical energy analysis.
+4. Next-day electricity consumption prediction.
+5. Gemini AI-powered recommendations.
+6. Electricity waste alerts.
+7. Responsive dashboard for mobile and desktop.
+
+## System Architecture
+
+React Dashboard → Express.js Backend → MongoDB Atlas
+
+Gemini AI API → AI Recommendations → Dashboard
+
+## Data Simulation
+The system generates simulated electricity consumption and occupancy readings for six classrooms over 21 days, with hourly records.
+
+## Project Status
+Core dashboard, backend APIs, historical analysis, prediction, AI recommendations, and waste alerts have been implemented and tested.
+
+## Future Enhancements
+- Real-time IoT sensor integration.
+- Automatic appliance control.
+- Live occupancy monitoring.
+- Advanced electricity prediction.
+- Energy usage reports.
+
+## Developed By
+Student Project – EnergySaver
+
