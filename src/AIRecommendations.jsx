@@ -1,6 +1,6 @@
+
 import { useEffect, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
-
 
 function AIRecommendations() {
   const [recommendations, setRecommendations] = useState('')
@@ -8,7 +8,13 @@ function AIRecommendations() {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    fetch('http://localhost:5000/api/recommendations')
+    const token = localStorage.getItem('token')
+
+    fetch('http://localhost:5000/api/recommendations', {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    })
       .then(response => {
         if (!response.ok) {
           throw new Error('Failed to fetch recommendations')
@@ -25,18 +31,23 @@ function AIRecommendations() {
       })
   }, [])
 
-  if (loading) return <p>Generating AI recommendations...</p>
+  if (loading) {
+    return <p>Generating AI recommendations...</p>
+  }
 
-  if (error) return <p>{error}</p>
+  if (error) {
+    return <p>{error}</p>
+  }
 
   return (
     <div className="ai-recommendations">
       <h2>Gemini AI Recommendations</h2>
+
       <div className="ai-content">
-  <ReactMarkdown>
-    {recommendations}
-  </ReactMarkdown>
-</div>
+        <ReactMarkdown>
+          {recommendations}
+        </ReactMarkdown>
+      </div>
     </div>
   )
 }

@@ -5,16 +5,34 @@ import EnergyChart from './Energychart.jsx'
 import HistoryChart from './historychart.jsx'
 import PredictionChart from './predictionchart.jsx'
 import AIRecommendations from './AIRecommendations.jsx'
+import Login from './login.jsx'
+import Signup from './signup.jsx'
 
 function App() {
+  const [page, setPage] = useState(
+    localStorage.getItem('token') ? 'dashboard' : 'login'
+  )
+
   const [classrooms, setClassrooms] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [wasteAlerts, setWasteAlerts] = useState([])
+  const [totalSavings, setTotalSavings] = useState(0)
+
+  const token = localStorage.getItem('token')
 
   // Fetch Classroom Data
   useEffect(() => {
-    fetch('http://localhost:5000/api/readings')
+    if (page !== 'dashboard') return
+
+    setLoading(true)
+    setError('')
+
+    fetch('http://localhost:5000/api/readings', {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    })
       .then(response => {
         if (!response.ok) {
           throw new Error('Unable to fetch classroom data')
@@ -29,11 +47,40 @@ function App() {
         setError(error.message)
         setLoading(false)
       })
-  }, [])
+  }, [page, token])
+
+  // Fetch Estimated Energy Savings
+  useEffect(() => {
+    if (page !== 'dashboard') return
+
+    fetch('http://localhost:5000/api/energy-savings', {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Unable to fetch energy savings')
+        }
+        return response.json()
+      })
+      .then(result => {
+        setTotalSavings(result.totalSavings)
+      })
+      .catch(error => {
+        console.error(error.message)
+      })
+  }, [page, token])
 
   // Fetch Waste Alerts
   useEffect(() => {
-    fetch('http://localhost:5000/api/waste-alerts')
+    if (page !== 'dashboard') return
+
+    fetch('http://localhost:5000/api/waste-alerts', {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    })
       .then(response => {
         if (!response.ok) {
           throw new Error('Unable to fetch waste alerts')
@@ -41,12 +88,12 @@ function App() {
         return response.json()
       })
       .then(result => {
-        setWasteAlerts(result.data)
+        setWasteAlerts(result.data || [])
       })
       .catch(error => {
         console.error(error.message)
       })
-  }, [])
+  }, [page, token])
 
   // Total Power
   const totalPower = classrooms.reduce(
@@ -58,28 +105,57 @@ function App() {
     (total, room) => total + room.students, 0
   )
 
-  // Group Waste Alerts by Classroom
-  const groupedWasteAlerts = Object.values(
-    wasteAlerts.reduce((groups, room) => {
-      if (!groups[room.classroom]) {
-        groups[room.classroom] = {
-          classroom: room.classroom,
-          count: 0,
-          totalPower: 0,
-          maxPower: 0
-        }
-      }
+  // Group Waste Alerts - Show all 6 classrooms in order
+  const groupedWasteAlerts = Array.from({ length: 6 }, (_, index) => {
+    const classroomName = `Classroom ${index + 1}`
 
-      groups[room.classroom].count += 1
-      groups[room.classroom].totalPower += room.power
-      groups[room.classroom].maxPower = Math.max(
-        groups[room.classroom].maxPower,
-        room.power
-      )
+    const alerts = wasteAlerts.filter(
+      room => room.classroom === classroomName
+    )
 
-      return groups
-    }, {})
-  )
+    const totalWastePower = alerts.reduce(
+      (total, room) => total + room.power, 0
+    )
+
+    const maxPower = alerts.reduce(
+      (max, room) => Math.max(max, room.power), 0
+    )
+
+    const averagePower = alerts.length > 0
+      ? totalWastePower / alerts.length
+      : 0
+
+    return {
+      classroom: classroomName,
+      count: alerts.length,
+      averagePower,
+      maxPower
+    }
+  })
+
+  // Login Page
+  if (page === 'login') {
+    return (
+      <div>
+        <Login />
+        <button onClick={() => setPage('signup')}>
+          Create Account
+        </button>
+      </div>
+    )
+  }
+
+  // Signup Page
+  if (page === 'signup') {
+    return (
+      <div>
+        <Signup />
+        <button onClick={() => setPage('login')}>
+          Back to Login
+        </button>
+      </div>
+    )
+  }
 
   if (loading) {
     return <h2>Loading classroom data...</h2>
@@ -87,6 +163,12 @@ function App() {
 
   if (error) {
     return <h2>Error: {error}</h2>
+  }
+
+  // Logout
+  const handleLogout = () => {
+    localStorage.removeItem('token')
+    setPage('login')
   }
 
   return (
@@ -97,7 +179,12 @@ function App() {
           <h1>⚡ EnergySaver</h1>
           <p>Smart Classroom Energy Management</p>
         </div>
+
         <span className="live">● LIVE MONITORING</span>
+
+        <button onClick={handleLogout}>
+          Logout
+        </button>
       </header>
 
       <h2 className="section-title">
@@ -141,6 +228,11 @@ function App() {
         <div className="summary-card">
           <span>Total Classrooms</span>
           <h2>{classrooms.length}</h2>
+        </div>
+
+        <div className="summary-card">
+          <span>Estimated Energy Savings</span>
+          <h2>{totalSavings} kWh</h2>
         </div>
 
         <div className="summary-card warning">
@@ -191,41 +283,41 @@ function App() {
 
       </div>
 
-      {/* Classroom-wise Waste Summary */}
       <div className="waste-section">
 
         <h2>⚠️ Classroom-wise Waste Summary</h2>
 
-        {groupedWasteAlerts.length === 0 ? (
-          <p>No electricity wastage detected.</p>
-        ) : (
-          <div className="waste-summary-grid">
-            {groupedWasteAlerts.map(room => (
-              <div
-                className="waste-alert-card"
-                key={room.classroom}
-              >
-                <h3>⚠️ {room.classroom}</h3>
+        <div className="waste-summary-grid">
 
-                <p>
-                  Total Waste Alerts: <strong>{room.count}</strong>
-                </p>
+          {groupedWasteAlerts.map(room => (
+            <div
+              className="waste-alert-card"
+              key={room.classroom}
+            >
 
-                <p>
-                  Average Power Usage:{' '}
-                  <strong>
-                    {(room.totalPower / room.count).toFixed(1)} W
-                  </strong>
-                </p>
+              <h3>
+                ⚠️ {room.classroom}
+              </h3>
 
-                <p>
-                  Highest Power Usage:{' '}
-                  <strong>{room.maxPower} W</strong>
-                </p>
-              </div>
-            ))}
-          </div>
-        )}
+              <p>
+                Total Waste Alerts:
+                <strong> {room.count}</strong>
+              </p>
+
+              <p>
+                Average Power Usage:
+                <strong> {room.averagePower.toFixed(1)} W</strong>
+              </p>
+
+              <p>
+                Highest Power Usage:
+                <strong> {room.maxPower} W</strong>
+              </p>
+
+            </div>
+          ))}
+
+        </div>
 
       </div>
 

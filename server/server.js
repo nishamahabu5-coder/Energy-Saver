@@ -5,6 +5,9 @@ import cors from "cors";
 import "dotenv/config";
 import Reading from "./reading.js";
 import { GoogleGenAI } from "@google/genai";
+import authRoutes from "./routes/auth.js";
+import authMiddleware from "./middleware/authmiddleware.js";
+
 
 const app = express();
 
@@ -14,6 +17,29 @@ const ai = new GoogleGenAI({
 
 app.use(cors());
 app.use(express.json());
+
+// Authentication Routes
+app.use("/api/auth", authRoutes);
+app.get("/api/auth/direct-test", (req, res) => {
+  res.send("Direct test working!");
+});
+
+console.log("Auth Routes Loaded:", typeof authRoutes);
+
+// Authentication Test
+app.get("/api/profile", authMiddleware, (req, res) => {
+  res.json({
+    message: "Authentication successful!",
+    userId: req.userId
+  });
+});
+// Protect Dashboard APIs
+app.use('/api/readings', authMiddleware);
+app.use('/api/history', authMiddleware);
+app.use('/api/prediction', authMiddleware);
+app.use('/api/recommendations', authMiddleware);
+app.use('/api/waste-alerts', authMiddleware);
+app.use('/api/energy-savings', authMiddleware);
 
 // MongoDB Connection
 mongoose
@@ -139,36 +165,119 @@ app.get("/api/prediction", async (req, res) => {
 app.get("/test-ai", (req, res) => {
   res.send("Gemini route is loaded!");
 });
-
-// Gemini AI Recommendations API
+// Gemini AI Auto-off Recommendations API
 app.get("/api/recommendations", async (req, res) => {
   try {
-    const readings = await Reading.find()
-      .sort({ day: -1, hour: -1 })
-      .limit(100);
+    const readings = await Reading.find({
+      day: 21,
+      hour: { $gte: 17, $lte: 23 }
+    }).sort({ classroom: 1, hour: 1 });
+
+    const classroomData = {};
+
+    readings.forEach((reading) => {
+      const name = reading.classroom;
+
+      if (!classroomData[name]) {
+        classroomData[name] = {
+          emptyHours: 0,
+          totalPower: 0,
+          readings: []
+        };
+      }
+
+      if (reading.students === 0) {
+        classroomData[name].emptyHours++;
+        classroomData[name].totalPower += reading.power;
+      }
+
+      classroomData[name].readings.push({
+        hour: reading.hour,
+        power: reading.power,
+        students: reading.students
+      });
+    });
+
+    const savings = Object.entries(classroomData).map(
+      ([classroom, data]) => ({
+        classroom,
+        emptyHours: data.emptyHours,
+        estimatedSavings:
+          Number((data.totalPower / 1000).toFixed(3)),
+        readings: data.readings
+      })
+    );
 
     const prompt = `
-      Analyze this classroom electricity data:
-      ${JSON.stringify(readings)}
+You are an electricity saving assistant.
 
-      Give 5 simple recommendations to save electricity.
-      Identify classrooms wasting electricity.
-      Suggest suitable power-off times.
-      Return the answer in simple English.
-    `;
+Analyze these simulated classroom readings:
+
+${JSON.stringify(savings)}
+
+Give classroom-wise suggestions in simple English.
+
+For each classroom:
+- Suggested auto-off time based on empty readings.
+- Explain the reason.
+- Show the estimated energy savings exactly as provided in the data.
+- Show savings in kWh.
+
+Important:
+- Do not calculate or change the savings values.
+- Do not invent readings.
+- If there are no empty hours, mention that.
+- These are simulated estimates.
+- Do not claim electricity is automatically switched off.
+
+Also give 5 general electricity saving recommendations.
+`;
 
     const response = await ai.models.generateContent({
-       model: "gemini-3.5-flash",
+      model: "gemini-3.5-flash-lite",
       contents: prompt
     });
 
     res.json({
-      message: "AI recommendations generated successfully!",
-      data: response.text
+      message: "AI auto-off suggestions generated successfully!",
+      data: response.text,
+      savings
     });
+
   } catch (error) {
+    console.error("AI recommendation error:", error.message);
+
     res.status(500).json({
       message: "AI recommendation error",
+      error: error.message
+    });
+  }
+});
+// Total Estimated Energy Savings API
+app.get("/api/energy-savings", async (req, res) => {
+  try {
+    const readings = await Reading.find({
+      day: 21,
+      hour: { $gte: 17, $lte: 23 },
+      students: 0
+    });
+
+    const totalPower = readings.reduce(
+      (total, reading) => total + reading.power,
+      0
+    );
+
+    const savings = Number((totalPower / 1000).toFixed(3));
+
+    res.json({
+      message: "Energy savings calculated successfully!",
+      totalSavings: savings,
+      unit: "kWh"
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      message: "Energy savings calculation error",
       error: error.message
     });
   }

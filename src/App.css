@@ -264,3 +264,139 @@ footer {
     max-width: 100%;
   }
 }
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-width: 350px;
+}
+
+form input {
+  width: 100%;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+form button {
+  padding: 12px;
+  cursor: pointer;
+}
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 350px;
+  margin: 20px auto;
+}
+
+form input {
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+form button {
+  padding: 12px;
+  cursor: pointer;
+}
+
+/* Login and Signup headings */
+h2 {
+  text-align: center;
+}
+/* Login and Signup page */
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+}
+
+body:has(form) {
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+#root > div:has(form) {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+#root > div:has(form) > div {
+  background: white;
+  padding: 35px;
+  width: 350px;
+  max-width: 85%;
+  border-radius: 18px;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+  box-sizing: border-box;
+}
+
+#root > div:has(form) h2 {
+  color: #5b4baf;
+  text-align: center;
+}
+
+#root > div:has(form) form {
+  width: 100%;
+  margin: 20px 0;
+}
+
+#root > div:has(form) input {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+#root > div:has(form) button {
+  background: #6655cc;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  font-weight: bold;
+}
+
+#root > div:has(form) > button {
+  margin-top: 15px;
+  min-width: 180px;
+}
+
+#root > div:has(form) button:hover {
+  background: #4835a5;
+}
+/* Improve text visibility */
+body {
+  color: #172033;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: #111827;
+}
+
+p, span, label {
+  color: #263247;
+}
+
+/* Dashboard card text */
+.card, .dashboard-card {
+  color: #172033;
+}
+
+/* Chart labels */
+canvas {
+  color: #172033;
+}
+/* Make chart labels darker and clearer */
+.chart-container canvas {
+  filter: contrast(1.5);
+}
+
+.chart-container {
+  color: #111827;
+  font-weight: 700;
+  font-size: 15px;
+}

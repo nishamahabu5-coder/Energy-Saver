@@ -37,19 +37,52 @@ function EnergyChart({ classrooms }) {
     responsive: true,
     plugins: {
       legend: {
-        display: true
+        display: true,
+        labels: {
+          color: '#111827',
+          font: {
+            size: 15,
+            weight: 'bold'
+          }
+        }
       },
       title: {
         display: true,
-        text: 'Classroom Power Consumption'
+        text: 'Classroom Power Consumption',
+        color: '#111827',
+        font: {
+          size: 20,
+          weight: 'bold'
+        }
       }
     },
     scales: {
+      x: {
+        ticks: {
+          color: '#111827',
+          font: {
+            size: 16,
+            weight: 'bold'
+          }
+        }
+      },
       y: {
         beginAtZero: true,
         title: {
           display: true,
-          text: 'Power (Watts)'
+          text: 'Power (Watts)',
+          color: '#111827',
+          font: {
+            size: 16,
+            weight: 'bold'
+          }
+        },
+        ticks: {
+          color: '#111827',
+          font: {
+            size: 14,
+            weight: 'bold'
+          }
         }
       }
     }
