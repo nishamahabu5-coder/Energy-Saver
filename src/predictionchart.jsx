@@ -21,6 +21,8 @@ ChartJS.register(
   Legend
 )
 
+const API_URL = import.meta.env.VITE_API_URL
+
 function PredictionChart() {
   const [prediction, setPrediction] = useState([])
   const [error, setError] = useState('')
@@ -28,7 +30,7 @@ function PredictionChart() {
   useEffect(() => {
     const token = localStorage.getItem('token')
 
-    fetch('http://localhost:5000/api/prediction', {
+    fetch(`${API_URL}/api/prediction`, {
       headers: {
         Authorization: `Bearer ${token}`
       }

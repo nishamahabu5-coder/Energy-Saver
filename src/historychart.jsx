@@ -20,6 +20,8 @@ ChartJS.register(
   Legend
 )
 
+const API_URL = import.meta.env.VITE_API_URL
+
 function HistoryChart() {
   const [history, setHistory] = useState([])
   const [error, setError] = useState('')
@@ -27,7 +29,7 @@ function HistoryChart() {
   useEffect(() => {
     const token = localStorage.getItem('token')
 
-    fetch('http://localhost:5000/api/history', {
+    fetch(`${API_URL}/api/history`, {
       headers: {
         Authorization: `Bearer ${token}`
       }

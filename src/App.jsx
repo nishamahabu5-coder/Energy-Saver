@@ -8,6 +8,8 @@ import AIRecommendations from './AIRecommendations.jsx'
 import Login from './login.jsx'
 import Signup from './signup.jsx'
 
+const API_URL = import.meta.env.VITE_API_URL
+
 function App() {
   const [page, setPage] = useState(
     localStorage.getItem('token') ? 'dashboard' : 'login'
@@ -28,7 +30,7 @@ function App() {
     setLoading(true)
     setError('')
 
-    fetch('http://localhost:5000/api/readings', {
+    fetch(`${API_URL}/api/readings`, {
       headers: {
         Authorization: `Bearer ${token}`
       }
@@ -53,7 +55,7 @@ function App() {
   useEffect(() => {
     if (page !== 'dashboard') return
 
-    fetch('http://localhost:5000/api/energy-savings', {
+    fetch(`${API_URL}/api/energy-savings`, {
       headers: {
         Authorization: `Bearer ${token}`
       }
@@ -76,7 +78,7 @@ function App() {
   useEffect(() => {
     if (page !== 'dashboard') return
 
-    fetch('http://localhost:5000/api/waste-alerts', {
+    fetch(`${API_URL}/api/waste-alerts`, {
       headers: {
         Authorization: `Bearer ${token}`
       }
@@ -105,7 +107,7 @@ function App() {
     (total, room) => total + room.students, 0
   )
 
-  // Group Waste Alerts - Show all 6 classrooms in order
+  // Group Waste Alerts
   const groupedWasteAlerts = Array.from({ length: 6 }, (_, index) => {
     const classroomName = `Classroom ${index + 1}`
 
@@ -157,7 +159,7 @@ function App() {
     )
   }
 
-  if (loading) {
+  if (loading && page === 'dashboard') {
     return <h2>Loading classroom data...</h2>
   }
 

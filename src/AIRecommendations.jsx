@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 
+const API_URL = import.meta.env.VITE_API_URL
+
 function AIRecommendations() {
   const [recommendations, setRecommendations] = useState('')
   const [loading, setLoading] = useState(true)
@@ -10,7 +12,7 @@ function AIRecommendations() {
   useEffect(() => {
     const token = localStorage.getItem('token')
 
-    fetch('http://localhost:5000/api/recommendations', {
+    fetch(`${API_URL}/api/recommendations`, {
       headers: {
         Authorization: `Bearer ${token}`
       }
