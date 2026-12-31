@@ -151,9 +151,10 @@ Student Project – EnergySaver
 ### Classroom Details
 ![Classroom Details](./screenshot/classroom-details.png)
 
-## Project Demo Video
+###WASTE ALERT
+![Waste Alerts](./screenshot/waste-alerts.png)
 
+## Project Demo Video
 Watch the EnergySaver project demonstration:
 
 [Click here to watch the demo video](https://youtu.be/Gcb1LlTxEXI)### Classroom-wise Waste Alerts
-![Waste Alerts](./screenshot/waste-alerts.png)
